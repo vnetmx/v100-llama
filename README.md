@@ -123,16 +123,30 @@ Kept here so nobody repeats them on Volta:
 
 ## Models
 
+### Files used in the benchmarks
+
+These are the exact GGUF files measured above (byte-identical to the files on the test machine):
+
+| Model | Q6_K file | Other quants |
+|---|---|---|
+| Qwen3.8-27B cyber | [Qwen3.8-27B-Q6_K.gguf](https://huggingface.co/axmechone/Qwen3.8-27B-cyber-GGUF/blob/main/Qwen3.8-27B-Q6_K.gguf) from [axmechone/Qwen3.8-27B-cyber-GGUF](https://huggingface.co/axmechone/Qwen3.8-27B-cyber-GGUF) | Q4_K_M |
+| Muse Glimmer 1.5 30B cyber | [Muse-Glimmer-1.5-30B-cyber-Q6_K.gguf](https://huggingface.co/axmechone/Muse-Glimmer-1.5-30B-cyber-GGUF/blob/main/Muse-Glimmer-1.5-30B-cyber-Q6_K.gguf) from [axmechone/Muse-Glimmer-1.5-30B-cyber-GGUF](https://huggingface.co/axmechone/Muse-Glimmer-1.5-30B-cyber-GGUF) | Q4_K_M, Q8_0 |
+| Glimmer vision projector (Q8_0) | [mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf) | BF16 |
+
+See each model card for its license.
+
+### Base models
+
+The cyber fine-tunes keep the base architecture, tensor shapes and quant type, so the base models' Q6_K files run
+at the same speed:
+
 | Model | Original weights | GGUF files | License |
 |---|---|---|---|
-| Qwen3.8-27B | [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | [unsloth/Qwen3.8-27B-GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) (Q6_K variants) | Apache 2.0 |
+| Qwen3.8-27B | [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | [unsloth/Qwen3.8-27B-GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) | Apache 2.0 |
 | Muse Glimmer 1.5 30B | [meta-models/Muse-Glimmer-1.5-30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) | [meta-models/Muse-Glimmer-1.5-30B-GGUF](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF), [unsloth/Muse-Glimmer-1.5-30B-GGUF](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF) | Apache 2.0 |
-| Glimmer vision projector (Q8_0) | | [mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf) | Apache 2.0 |
 
-The benchmarks above used Q6_K quantizations of fine-tuned variants of these two models. The fine-tunes keep the
-base architecture, tensor shapes and quant type, so speed matches the base models' Q6_K files. The file names in
-the commands below are placeholders: use the name of the GGUF you downloaded. Unsloth's `UD-Q6_K` files mix in a
-few higher-precision tensors, so expect them to be slightly larger and a little slower than plain Q6_K.
+Unsloth's `UD-Q6_K` files mix in a few higher-precision tensors, so expect them to be slightly larger and a little
+slower than plain Q6_K. If you use a different file, change the `-m` path in the commands below.
 
 ## Build
 
@@ -183,7 +197,7 @@ llama-server -m Qwen3.8-27B-Q6_K.gguf \
 ### Muse Glimmer 1.5 30B Q6_K: 768K context, 3 slots, vision
 
 ```sh
-llama-server -m Muse-Glimmer-1.5-30B-Q6_K.gguf \
+llama-server -m Muse-Glimmer-1.5-30B-cyber-Q6_K.gguf \
   --mmproj mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf \
   --jinja --reasoning-effort low \
   -ngl 99 --flash-attn on \
@@ -225,7 +239,7 @@ top-p = 0.95
 top-k = 20
 min-p = 0.0
 
-[Muse-Glimmer-1.5-30B-Q6_K]
+[Muse-Glimmer-1.5-30B-cyber-Q6_K]
 mmproj = /models/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf
 reasoning-effort = low
 c = 786432
