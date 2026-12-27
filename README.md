@@ -121,6 +121,19 @@ Kept here so nobody repeats them on Volta:
   state. Not worth it.
 - Shared-memory carveout hints for decode matmuls: 4 to 7% slower than the driver default.
 
+## Models
+
+| Model | Original weights | GGUF files | License |
+|---|---|---|---|
+| Qwen3.8-27B | [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | [unsloth/Qwen3.8-27B-GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) (Q6_K variants) | Apache 2.0 |
+| Muse Glimmer 1.5 30B | [meta-models/Muse-Glimmer-1.5-30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) | [meta-models/Muse-Glimmer-1.5-30B-GGUF](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF), [unsloth/Muse-Glimmer-1.5-30B-GGUF](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF) | Apache 2.0 |
+| Glimmer vision projector (Q8_0) | | [mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf](https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf) | Apache 2.0 |
+
+The benchmarks above used Q6_K quantizations of fine-tuned variants of these two models. The fine-tunes keep the
+base architecture, tensor shapes and quant type, so speed matches the base models' Q6_K files. The file names in
+the commands below are placeholders: use the name of the GGUF you downloaded. Unsloth's `UD-Q6_K` files mix in a
+few higher-precision tensors, so expect them to be slightly larger and a little slower than plain Q6_K.
+
 ## Build
 
 CUDA 13 dropped Volta. Use CUDA 12.x (12.8 tested).
